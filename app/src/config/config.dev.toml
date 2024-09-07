@@ -1,0 +1,15 @@
+IS_LOCAL = false
+
+[CORS]
+ORIGINS = ["http://localhost:3000"]
+
+[LOG]
+PATH = "/logs/"
+
+[MONGO_DB]
+USER = "admin"
+PASSWORD = ""
+REPLICA_SET = "rs0"
+AUTH_DB = "admin"
+DB_NAME = "tp"
+HOSTS = ["mongo1:27017", "mongo2:27017", "mongo3:27017"]
