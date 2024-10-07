@@ -2,3 +2,8 @@ openai
 loguru
 tomli
 pymongo
+pytest
+pytest-cov
+pydantic
+fastapi
+uvicorn

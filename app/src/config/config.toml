@@ -1,0 +1,24 @@
+IS_LOCAL = false
+
+[CORS]
+ORIGINS = ["https://api.tenancypassport.com", "https://tenancypassport.com", "https://ai.tenancypassport.com"]
+
+[LOG]
+PATH = "/logs/"
+
+[MONGO_DB]
+HOST = "tenancypassportdev.whhhv05.mongodb.net"
+PORT = 27017
+USER = "tp-client"
+PASSWORD = ""
+REPLICA_SET = "atlas-8wl5yw-shard-0"
+AUTH_DB = "admin"
+DB_NAME = "tp"
+RETRY_WRITES = true
+RETRY_READS = true
+WRITE_CONCERN = "majority"
+APP_NAME = "TenancyPassportDev"
+
+
+[OPENAI]
+API_KEY = ""

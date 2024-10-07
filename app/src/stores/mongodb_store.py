@@ -1,3 +1,5 @@
+from importlib.metadata import pass_none
+
 from pymongo import MongoClient
 from pymongo.database import Database
 from pymongo.collection import Collection
@@ -16,10 +18,16 @@ class MongoStore:
             host=tp_config["MONGO_DB"]["HOST"],
             port=tp_config["MONGO_DB"]["PORT"],
             username=tp_config["MONGO_DB"]["USER"],
+            password=tp_config["MONGO_DB"]["PASSWORD"],
             replicaset=tp_config["MONGO_DB"]["REPLICA_SET"],
-            authSource=tp_config["MONGO_DB"]["AUTH_SOURCE"],
+            authSource=tp_config["MONGO_DB"]["AUTH_DB"],
             authMechanism="SCRAM-SHA-256",
-            tls=True
+            appname=tp_config["MONGO_DB"]["APP_NAME"],
+            retryWrites=tp_config["MONGO_DB"]["RETRY_WRITES"],
+            retryReads=tp_config["MONGO_DB"]["RETRY_READS"],
+            writeConcern=tp_config["MONGO_DB"]["WRITE_CONCERN"],
+            tls=True,
+            # tlsAllowInvalidCertificates=True
         )
         self.db = self.client[tp_config["MONGO_DB"]["DB_NAME"]]
         self.collection = self.db[tp_config["MONGO_DB"]["COLLECTION_NAME"]]
