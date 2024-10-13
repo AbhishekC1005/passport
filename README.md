@@ -25,7 +25,7 @@ This feature classifies the sentiment of text inputs, providing insights into th
 
 ### Prerequisites
 
-- Python 3.8+
+- Python 3.11+
 - pip
 
 ### Installation
