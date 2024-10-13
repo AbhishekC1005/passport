@@ -7,3 +7,4 @@ pytest-cov
 pydantic
 fastapi
 uvicorn
+python-multipart
