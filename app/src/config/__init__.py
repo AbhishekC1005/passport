@@ -14,11 +14,21 @@ elif env_name == "PROD":
 
 logger.info(f"Loading config file: {file_name}")
 
-path = pathlib.Path(__file__).parent / file_name
+config_path = pathlib.Path(__file__).parent / file_name
 
 try:
-    with path.open(mode="rb") as file:
+    with config_path.open(mode="rb") as file:
         tp_config = tomli.load(file)
 except tomli.TOMLDecodeError as e:
     logger.error(f"Error loading config file: {e}")
     tp_config = {}
+
+# Define the path to the static folder
+static_path = pathlib.Path(__file__).parent.parent / "static"
+
+# Load certificates from the static folder
+cert_path = static_path / "cert.pem"
+key_path = static_path / "key.pem"
+
+logger.info(f"Certificate path: {cert_path}")
+logger.info(f"Key path: {key_path}")

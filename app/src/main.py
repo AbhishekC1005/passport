@@ -3,10 +3,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.openapi.docs import get_swagger_ui_html, get_redoc_html
-from config import tp_config
+from config import tp_config, cert_path, key_path
 from routers import sentiment_router, passport_router, health_router, favicon_router, docs_router
 from routers.favicon_router import favicon
-
+from middleware.jwt_middleware import JWTMiddleware
 
 
 def custom_openapi():
@@ -44,6 +44,8 @@ app = FastAPI(title="Tenancy Passport", favicon="/favicon.ico",  docs_url="/docs
 
 app.openapi = custom_openapi
 
+app.add_middleware(JWTMiddleware)
+
 app.include_router(health_router.router)
 app.include_router(passport_router.router)
 app.include_router(sentiment_router.router)
@@ -60,4 +62,10 @@ app.add_middleware(
 )
 
 if __name__ == '__main__':
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(
+        app,
+        host="127.0.0.1",
+        port=8000,
+        ssl_keyfile=str(key_path),
+        ssl_certfile=str(cert_path)
+    )

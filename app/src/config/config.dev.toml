@@ -22,3 +22,11 @@ APP_NAME = "TenancyPassportDev"
 
 [OPENAI]
 API_KEY = ""
+
+[JWT]
+SECRET = ""
+SECRET_KEY = "secret"
+ALGORITHM = "RS256"
+EXCLUDED_PATHS = ["/health", "/health/", "/docs", "/redoc", "/openapi.json"]
+AUDIENCE = "https://ai.tenancypassport.com"
+ISSUER = "https://tenancypassport.uk.auth0.com/"

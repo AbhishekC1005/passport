@@ -7,4 +7,8 @@ pytest-cov
 pydantic
 fastapi
 uvicorn
+starlette
 python-multipart
+pyjwt
+httpx
+cryptography
