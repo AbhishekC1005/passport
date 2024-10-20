@@ -2,11 +2,10 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
-from fastapi.openapi.docs import get_swagger_ui_html, get_redoc_html
 from config import tp_config, cert_path, key_path
 from routers import sentiment_router, passport_router, health_router, favicon_router, docs_router
-from routers.favicon_router import favicon
 from middleware.jwt_middleware import JWTMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 
 
 def custom_openapi():
@@ -40,7 +39,7 @@ tags_metadata = [
     }
 ]
 
-app = FastAPI(title="Tenancy Passport", favicon="/favicon.ico",  docs_url="/docs", redoc_url="/redoc", openapi_tags=tags_metadata)
+app = FastAPI(title="Tenancy Passport AI", favicon="/favicon.ico",  docs_url="/docs", redoc_url="/redoc", openapi_tags=tags_metadata)
 
 app.openapi = custom_openapi
 
@@ -51,12 +50,20 @@ app.include_router(passport_router.router)
 app.include_router(sentiment_router.router)
 app.include_router(favicon_router.router)
 
+app.include_router(docs_router.router)
 
+
+instrumentator = Instrumentator(
+    excluded_handlers=["/metrics", "/health"],
+)
+
+# Add Prometheus middleware
+instrumentator.instrument(app).expose(app)
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins= tp_config["CORS"]["ORIGINS"], 
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
