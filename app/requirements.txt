@@ -7,6 +7,11 @@ pytest-cov
 pydantic
 fastapi
 uvicorn
+starlette
 python-multipart
 opencv-python
 base64
+pyjwt
+httpx
+cryptography
+prometheus-fastapi-instrumentator

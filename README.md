@@ -70,3 +70,12 @@ We structure our API endpoints and group them into router files located in the `
 Each router is defined using FastAPI's `APIRouter` and is prefixed with a versioned path (e.g., `/api/v1/passport`).
 
 This structure helps in organizing the codebase and makes it easier to manage different API endpoints.
+
+
+## Prometheus Metrics
+
+This application is instrumented with Prometheus, a powerful monitoring and alerting toolkit. Prometheus metrics are exposed at the `/metrics` endpoint, providing valuable insights into the application's performance, behavior, and health.
+
+This feature significantly enhances the observability of our application, enabling more effective monitoring, troubleshooting, and optimization.
+
+## Contributing
