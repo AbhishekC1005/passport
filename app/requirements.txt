@@ -8,3 +8,5 @@ pydantic
 fastapi
 uvicorn
 python-multipart
+opencv-python
+base64

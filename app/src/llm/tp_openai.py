@@ -8,6 +8,7 @@ from app.src.prompt.prompt_helper import PromptHelper
 from config import tp_config
 from model.passport_extract import PassportExtract
 from model.sentiment_extract import SentimentExtract
+from processing.image_processing import ImageProcessing
 
 class TpOpenAI:
 
@@ -35,8 +36,9 @@ class TpOpenAI:
 
     def passport_processing(self, file_name: str) -> PassportExtract:
         image_file = Path(__file__).parent.parent / file_name
-        with image_file.open("rb") as file:
-            base64_image_data = base64.b64encode(file.read()).decode('utf-8')
+        base64_image_data = ImageProcessing.process_image(image_file)
+        # with image_file.open("rb") as file:
+        #     base64_image_data = base64.b64encode(file.read()).decode('utf-8')
         return self._process_passport(base64_image_data)
 
     def passport_processing_from_bytes(self, file_bytes: bytes) -> PassportExtract:
