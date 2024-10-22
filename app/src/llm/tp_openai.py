@@ -23,6 +23,7 @@ class TpOpenAI:
 
         messages = [
             {"role": "system", "content": prompt_helper.get_passport_processing_prompt()},
+            {"role": "system", "content": prompt_helper.get_sys_guard()},
             {"role": "user", "content": [{"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{base64_image_data}"}}]}
         ]
 
@@ -50,6 +51,7 @@ class TpOpenAI:
 
         messages = [
             {"role": "system", "content": prompt_helper.get_classification_prompt()},
+            {"role": "system", "content": prompt_helper.get_sys_guard()},
             {"role": "user", "content": text}
         ]
 
