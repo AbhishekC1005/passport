@@ -16,4 +16,6 @@ python -m venv .
 
 source bin/activate
 
+pip install --upgrade pip setuptools
+
 pip install -r requirements.txt
