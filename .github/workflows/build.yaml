@@ -126,7 +126,7 @@ jobs:
     - name: 'Copy Scripts to S3'
       if: github.ref == 'refs/heads/main' && steps.script_changes.outputs.src == 'true'
       run: |
-        aws s3 cp --recursive scripts/ s3://${{ env.BUCKET_NAME }}/scripts/
+        aws s3 cp --recursive scripts/ s3://${{ env.BUCKET_NAME }}/ai/scripts/
 
     - name: 'Post ScriptsCopy Build Status'
       if: always()
