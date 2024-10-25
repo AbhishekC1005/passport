@@ -19,5 +19,7 @@ bash /home/ec2-user/scripts/load_ssl_certs.sh
 
 echo "STEP F: Set Environment Variables"
 export TP_ENV=PROD
+echo "export TP_ENV=PROD" >> /home/ec2-user/.bash_profile
+source /home/ec2-user/.bash_profile
 
 echo "END -- Tenancy Passport AI - CORE Bootstrap"
