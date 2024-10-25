@@ -17,4 +17,7 @@ sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-c
 echo "STEP E: Load SSL Certificates"
 bash /home/ec2-user/scripts/load_ssl_certs.sh
 
+echo "STEP F: Set Environment Variables"
+export TP_ENV=PROD
+
 echo "END -- Tenancy Passport AI - CORE Bootstrap"
