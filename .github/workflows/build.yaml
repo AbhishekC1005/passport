@@ -1,0 +1,151 @@
+name: Tenancy Passport AI - CI Pipeline
+
+on:
+  push:
+    branches:
+      - '*'  # Runs on pushes to any branch
+  pull_request:
+    branches:
+      - '*'  # Runs on pull requests targeting any branch
+
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUCKET_NAME : "tenancy-passport-assets"
+  BUCKET_NAME_SITE : "tenancy-passport-site"
+  AWS_REGION : "eu-west-2"
+
+# permission can be added at job level or workflow level
+permissions:
+  id-token: write
+  statuses: write
+  contents: read
+  pull-requests: read
+  repository-projects: read
+  security-events: read
+  actions: read
+
+jobs:
+  python-build:
+
+    runs-on: ubuntu-latest
+    
+    # # Skip duplicate job for pull requests
+    # if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+
+    defaults:
+      run:
+        working-directory: ./app
+
+    steps:
+    - name: 'Checkout'
+      uses: actions/checkout@v4
+    - name: 'Upload Artifact'
+      if: github.ref == 'refs/heads/main' 
+      uses: actions/upload-artifact@v4
+      with:
+       name: tenancy-passport-jar
+       path: ./**
+       retention-days: 1
+    - name: 'Configure AWS Credentials'
+      if: github.ref == 'refs/heads/main'
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        audience: sts.amazonaws.com
+        aws-region: eu-west-2
+        role-to-assume: arn:aws:iam::339712985317:role/github-actions-role
+    - name: 'Sts GetCallerIdentity'
+      if: github.ref == 'refs/heads/main'
+      run: |
+        aws sts get-caller-identity
+    - name:  'Copy Python Source files to S3'
+      if: github.ref == 'refs/heads/main'
+      run: |
+        aws s3 cp ./ s3://${{ env.BUCKET_NAME }}/ai/app --recursive
+
+    - name:  'Trigger Instance Refresh'
+      if: github.ref == 'refs/heads/main'
+      run: |
+        aws autoscaling start-instance-refresh --region eu-west-2 --auto-scaling-group-name $(aws autoscaling describe-auto-scaling-groups --region eu-west-2 --query 'AutoScalingGroups[?starts_with(AutoScalingGroupName, `tp-ai-`)].AutoScalingGroupName | [0]' --output text | head -n 1) --preferences '{"StandbyInstances":"Terminate"}'
+    - name: 'Post Build Status'
+      if: always()
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{secrets.GITHUB_TOKEN}}
+        script: |
+          const { owner, repo } = context.repo;
+          const sha = context.sha;
+          const state = '${{ job.status }}' === 'success' ? 'success' : 'failure';
+          await github.rest.repos.createCommitStatus({
+            owner,
+            repo,
+            sha,
+            state,
+            target_url: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
+            description: 'Build ${{ job.status }}',
+            context: 'Build'
+          });
+  
+  scriptscopy-build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: infra/
+    steps:
+    - name: 'Checkout'
+      uses: actions/checkout@v4
+
+    - name: 'Filter Changes'
+      uses: dorny/paths-filter@v3
+      id: script_changes
+      with:
+        filters: |
+          src:
+            - 'infra/scripts/**'
+
+    - name: 'Echo Modified Files'
+      run: echo "${{ toJSON(github.event.commits.*.modified) }}"
+
+    - name: 'Configure AWS Credentials'
+      if: github.ref == 'refs/heads/main' && steps.script_changes.outputs.src == 'true'
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        audience: sts.amazonaws.com
+        aws-region: ${{ env.AWS_REGION }}
+        role-to-assume: arn:aws:iam::339712985317:role/github-actions-role
+
+    - name: 'Sts GetCallerIdentity'
+      if: github.ref == 'refs/heads/main' && steps.script_changes.outputs.src == 'true'
+      run: |
+        aws sts get-caller-identity
+
+    - name: 'Copy Scripts to S3'
+      if: github.ref == 'refs/heads/main' && steps.script_changes.outputs.src == 'true'
+      run: |
+        aws s3 cp --recursive scripts/ s3://${{ env.BUCKET_NAME }}/scripts/
+
+    - name: 'Post ScriptsCopy Build Status'
+      if: always()
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{secrets.GITHUB_TOKEN}}
+        script: |
+          const { owner, repo } = context.repo;
+          const sha = context.sha;
+          const state = '${{ job.status }}' === 'success' ? 'success' : 'failure';
+          await github.rest.repos.createCommitStatus({
+            owner,
+            repo,
+            sha,
+            state,
+            target_url: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
+            description: 'Script build ${{ job.status }}',
+            context: 'Script Build'
+          });
+
+
+
