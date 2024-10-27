@@ -16,4 +16,4 @@ source /home/ec2-user/.bashrc
 echo "TP_ENV: $TP_ENV"
 
 source /home/ec2-user/app/bin/activate
-python main.py
+python main.py >> /home/ec2-user/application.log 2>&1  &
