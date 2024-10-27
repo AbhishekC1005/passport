@@ -5,12 +5,23 @@ from loguru import logger
 
 env_name = getenv("TP_ENV", default="LOCAL")
 
+# Define the path to the static folder
+static_path = pathlib.Path(__file__).parent.parent / "static"
+
+# Load certificates from the static folder
+cert_path = static_path / "cert.pem"
+key_path = static_path / "key.pem"
+
+
 if env_name == "LOCAL":
     file_name = "config.local.toml"
 elif env_name == "DEV":
     file_name = "config.dev.toml"
 elif env_name == "PROD":
     file_name = "config.toml"
+    cert_path = "/home/ec2-user/certs/cert.pem"
+    key_path = "/home/ec2-user/certs/privkey.pem"
+
 
 logger.info(f"Loading config file: {file_name}")
 
@@ -23,12 +34,7 @@ except tomli.TOMLDecodeError as e:
     logger.error(f"Error loading config file: {e}")
     tp_config = {}
 
-# Define the path to the static folder
-static_path = pathlib.Path(__file__).parent.parent / "static"
 
-# Load certificates from the static folder
-cert_path = static_path / "cert.pem"
-key_path = static_path / "key.pem"
 
 logger.info(f"Certificate path: {cert_path}")
 logger.info(f"Key path: {key_path}")
