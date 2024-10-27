@@ -12,4 +12,8 @@ bash /home/ec2-user/scripts/core_bootstrap.sh
 echo "STEP 3: Start Tenancy Passport AI Service"
 source /home/ec2-user/app/bin/activate
 cd /home/ec2-user/app/src
+source /home/ec2-user/.bashrc
+echo "TP_ENV: $TP_ENV"
+
+source /home/ec2-user/app/bin/activate
 python main.py

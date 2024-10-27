@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Set the current directory to /home/ec2-user
-cd /home/ec2-user
+cd /home/ec2-user/app/src/config
 
 # Define the output file
 OUTPUT_FILE="vaulted.toml"
