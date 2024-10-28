@@ -1,6 +1,6 @@
 from fastapi import APIRouter, File, UploadFile
 
-router = APIRouter(prefix="/api/v1")
+router = APIRouter()
 
 @router.post("/health", tags=["health"], include_in_schema=False)
 @router.post("/health/", tags=["health"], include_in_schema=False)

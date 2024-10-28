@@ -1,5 +1,5 @@
 from openai import OpenAI
-from app.src.prompt.prompt_helper import PromptHelper
+from prompt.prompt_helper import PromptHelper
 from config import tp_config
 
 class TpOpenAI:
