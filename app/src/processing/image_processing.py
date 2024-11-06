@@ -2,6 +2,7 @@ import base64
 from pathlib import Path
 import cv2
 import numpy as np
+from loguru import logger
 
 
 class ImageProcessing:
@@ -22,7 +23,7 @@ class ImageProcessing:
         img_base64 = base64.b64encode(buffer).decode('utf-8')
         return img_base64
 
-    def process_image_from_bytes(self: bytes) -> str:
+    def process_image_from_bytes(self: bytes, orientation) -> str:
         np_arr = np.frombuffer(self, np.uint8)
         img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
         if img is None:
@@ -33,6 +34,17 @@ class ImageProcessing:
         new_width = int(width * scale_factor)
         new_height = int(height * scale_factor)
         resized_image = cv2.resize(img, (new_width, new_height))
-        _, buffer = cv2.imencode('.jpg', resized_image)
+        if orientation == 'rotated 90° clockwise':
+            logger.info("Rotating 90 degrees counterclockwise")
+            transformed_image = cv2.rotate(resized_image, cv2.ROTATE_90_COUNTERCLOCKWISE)
+        elif orientation == 'rotated 90° counterclockwise':
+            logger.info("Rotating 90 degrees clockwise")
+            transformed_image = cv2.rotate(resized_image, cv2.ROTATE_90_CLOCKWISE)
+        elif orientation == 'upside down':
+            logger.info("Rotating 180 degrees")
+            transformed_image = cv2.rotate(resized_image, cv2.ROTATE_180)
+        else:
+            transformed_image = resized_image
+        _, buffer = cv2.imencode('.jpg', transformed_image)
         img_base64 = base64.b64encode(buffer).decode('utf-8')
         return img_base64

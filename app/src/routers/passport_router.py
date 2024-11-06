@@ -1,3 +1,5 @@
+from loguru import logger
+
 from fastapi import APIRouter, File, UploadFile
 
 from llm.passport_processor import PassportProcessor
@@ -8,14 +10,20 @@ import os
 router = APIRouter(prefix="/api/v1/passport")
 passport_processor = PassportProcessor()
 
+
 @router.post("/process/", tags=["passport"])
 async def process_passport(file: UploadFile = File(...)) -> PassportExtract:
     allowed_extensions = [".pdf", ".png", ".jpg", ".jpeg"]
     file_extension = os.path.splitext(file.filename)[1].lower()
-    
+
     if file_extension not in allowed_extensions:
         raise ValueError("Invalid file type. Only PDF, PNG, and JPEG files are allowed.")
-    
+
     contents: bytes = await file.read()
-    passport_result = passport_processor.passport_processing_from_bytes(contents)
-    return passport_result
+    passport_result = passport_processor.passport_processing_from_bytes(contents, "upright")
+    if passport_result.orientation == "upright":
+        return passport_result
+    else:
+        logger.info(passport_result.orientation)
+        passport_result = passport_processor.passport_processing_from_bytes(contents, passport_result.orientation)
+        return passport_result
