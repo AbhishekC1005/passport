@@ -9,6 +9,8 @@ fastapi
 uvicorn
 starlette
 python-multipart
+opencv-python
+base64
 pyjwt
 httpx
 cryptography

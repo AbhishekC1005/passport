@@ -11,3 +11,4 @@ class PassportExtract(BaseModel):
     date_of_birth: str
     expiry_date: str
     is_expired: bool
+    orientation: str
