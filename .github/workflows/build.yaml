@@ -70,7 +70,16 @@ jobs:
     - name: 'Create Zip File'
       if: github.ref == 'refs/heads/main'
       run: |
-        zip -r tenancy-passport-ai.zip ./app -j build_scripts/*
+        # Define the output zip file name
+        OUTPUT_ZIP="tenancy-passport-ai.zip"
+
+        # Create the zip file
+        zip -r "$OUTPUT_ZIP" app -x "*.DS_Store"
+
+        # Add the contents of the build_scripts folder to the root of the zip
+        (cd build_scripts && zip -r ../"$OUTPUT_ZIP" . -x "*.DS_Store")
+
+        echo "Created $OUTPUT_ZIP with app folder and build_scripts contents at the root."
 
     - name: 'Copy Zip File to S3'
       if: github.ref == 'refs/heads/main'
