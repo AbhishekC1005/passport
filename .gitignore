@@ -168,4 +168,4 @@ pyvenv.cfg
 /app/lib/
 
 config.local.toml
-
+vaulted.local.toml
