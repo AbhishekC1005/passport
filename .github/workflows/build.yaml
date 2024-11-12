@@ -61,19 +61,39 @@ jobs:
         audience: sts.amazonaws.com
         aws-region: eu-west-2
         role-to-assume: arn:aws:iam::339712985317:role/github-actions-role
+
     - name: 'Sts GetCallerIdentity'
       if: github.ref == 'refs/heads/main'
       run: |
         aws sts get-caller-identity
-    - name:  'Copy Python Source files to S3'
+  
+    - name: 'Create Zip File'
       if: github.ref == 'refs/heads/main'
       run: |
-        aws s3 cp ./ s3://${{ env.BUCKET_NAME }}/ai/app --recursive
+        zip -r tenancy-passport-ai.zip app -j build_scripts/*
 
-    - name:  'Trigger Instance Refresh'
+    - name: 'Copy Zip File to S3'
       if: github.ref == 'refs/heads/main'
       run: |
-        aws autoscaling start-instance-refresh --region eu-west-2 --auto-scaling-group-name $(aws autoscaling describe-auto-scaling-groups --region eu-west-2 --query 'AutoScalingGroups[?starts_with(AutoScalingGroupName, `tp-ai-`)].AutoScalingGroupName | [0]' --output text | head -n 1) --preferences '{"StandbyInstances":"Terminate"}'
+        aws s3 cp ./tenancy-passport-ai.zip s3://${{ env.BUCKET_NAME }}/ai/tenancy-passport-ai.zip
+
+    - name: 'Trigger CodeDeploy Deployment'
+      if: github.ref == 'refs/heads/main'
+      run: |
+        DEPLOYMENT_ID=$(aws deploy create-deployment \
+          --application-name tp \
+          --deployment-config-name CodeDeployDefault.AllAtOnce \
+          --deployment-group-name tp-ai-deployment-group \
+          --description "Deploying Tenancy Passport AI application" \
+          --s3-location bucket=tenancy-passport-assets,bundleType=zip,key=ai/tenancy-passport-ai.zip \
+          --file-exists-behavior OVERWRITE \
+          --query 'deploymentId' --output text)
+        
+        echo "Deployment ID: $DEPLOYMENT_ID"
+        
+        aws deploy wait deployment-successful --deployment-id $DEPLOYMENT_ID
+      
+
     - name: 'Post Build Status'
       if: always()
       uses: actions/github-script@v7
