@@ -71,7 +71,7 @@ jobs:
     - name: 'Create Zip File'
       if: github.ref == 'refs/heads/main'
       run: |
-        zip -r tenancy-passport-ai.zip app
+        zip -r tenancy-passport-ai.zip app/requirements.txt app/src/* -x "app/src/test_images/*"
         zip -j tenancy-passport-ai.zip build_scripts/*
         
         # tar -cvf tenancy-passport-ai.tar --transform 's,^build_scripts/,,' --transform 's,^app,app,' build_scripts app
