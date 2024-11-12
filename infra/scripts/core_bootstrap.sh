@@ -12,7 +12,7 @@ echo "STEP C: Run Install Scripts"
 bash /home/ec2-user/scripts/install_dependencies.sh
 
 echo "STEP D: Start CloudWatch Agent"
-sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/home/ec2-user/cw-config.json
+sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/home/ec2-user/scripts/cw-config.json
 
 echo "STEP E: Load SSL Certificates"
 bash /home/ec2-user/scripts/load_ssl_certs.sh
