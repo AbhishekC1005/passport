@@ -70,7 +70,7 @@ jobs:
     - name: 'Create Zip File'
       if: github.ref == 'refs/heads/main'
       run: |
-        zip -r tenancy-passport-ai.zip app -j build_scripts/*
+        zip -r tenancy-passport-ai.zip ./app -j build_scripts/*
 
     - name: 'Copy Zip File to S3'
       if: github.ref == 'refs/heads/main'
