@@ -4,3 +4,4 @@ class ImageFault(BaseModel):
     issue_type : str
     severity : str
     self_troubleshooting : bool
+    troubleshooting : list[str]
