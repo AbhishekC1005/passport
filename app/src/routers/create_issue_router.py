@@ -4,12 +4,12 @@ from llm.create_issue_processor import CreateIssueProcessor
 from model.address_response import AddressResponse
 from model.issue_dates import IssueDates
 from model.issue_descrition_response import IssueDescriptionResponse
-
+from model.response_models import IssueCategoryResponse
 
 router = APIRouter(prefix="/api/v1/create_issue")
 create_issue_processor = CreateIssueProcessor()
 
-@router.get("/issue_category", response_model=IssueCategoryResponse)
+@router.get("/issue_category", tags=["create_issue"], response_model=IssueCategoryResponse)
 async def get_issue_category():
     """
     Retrieve the category of the issue reported by the user.
@@ -24,7 +24,7 @@ async def get_issue_category():
         logger.error(f"Error getting issue category: {e}")
         raise HTTPException(status_code=500, detail="Error processing issue category")
 
-@router.get("/address", response_model=AddressResponse)
+@router.get("/address", tags=["create_issue"], response_model=AddressResponse)
 async def get_address():
     """
     Retrieve the address of the property from the user.
@@ -40,7 +40,7 @@ async def get_address():
         raise HTTPException(status_code=500, detail="Error processing address")
 
 
-@router.get("/issue_description", response_model=IssueDescriptionResponse)
+@router.get("/issue_description", tags=["create_issue"], response_model=IssueDescriptionResponse)
 async def get_issue_description():
     """
     Retrieve the description of the issue reported by the user.
@@ -55,7 +55,7 @@ async def get_issue_description():
         logger.error(f"Error getting issue description: {e}")
         raise HTTPException(status_code=500, detail="Error processing issue description")
 
-@router.get("/issue_dates", response_model=IssueDates)
+@router.get("/issue_dates", tags=["create_issue"], response_model=IssueDates)
 async def get_issue_dates():
     """
     Retrieve the dates related to the issue reported by the user.
@@ -71,7 +71,7 @@ async def get_issue_dates():
         raise HTTPException(status_code=500, detail="Error processing issue dates")
 
 
-@router.get("/validate_address", response_model=AddressResponse)
+@router.get("/validate_address", tags=["create_issue"], response_model=AddressResponse)
 async def validate_address():
     """
     Validate and format the address provided by the user.
