@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from config import tp_config, cert_path, key_path
-from routers import sentiment_router, passport_router, health_router, favicon_router, docs_router
+from routers import sentiment_router, passport_router, health_router, favicon_router, docs_router, create_issue_router
 from middleware.jwt_middleware import JWTMiddleware
 from prometheus_fastapi_instrumentator import Instrumentator
 
@@ -46,6 +46,7 @@ app.openapi = custom_openapi
 app.add_middleware(JWTMiddleware)
 
 app.include_router(health_router.router)
+app.include_router(create_issue_router.router)
 app.include_router(passport_router.router)
 app.include_router(sentiment_router.router)
 app.include_router(favicon_router.router)
