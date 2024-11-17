@@ -4,6 +4,7 @@ FROM python:3.11-alpine
 # Set the working directory in the container
 WORKDIR /app
 
+
 # Create a virtual environment
 RUN python3 -m venv /app
 
