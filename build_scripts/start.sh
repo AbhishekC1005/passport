@@ -28,6 +28,8 @@ pip install -r requirements.txt
 
 cd /home/ec2-user/ai/app/src/
 
+source /home/ec2-user/.bashrc
+echo "TP_ENV: $TP_ENV"
 
 # Ensure the Python script exists before attempting to start it
 if [ -f /home/ec2-user/ai/app/src/main.py ]; then
