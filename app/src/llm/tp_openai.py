@@ -1,6 +1,7 @@
 from openai import OpenAI
 from prompt.prompt_helper import PromptHelper
-from config import tp_config
+from config import vaulted_config
+
 
 class TpOpenAI:
 
@@ -9,7 +10,7 @@ class TpOpenAI:
 
     def get_openai_client(self):
         client = OpenAI(
-            api_key=tp_config["OPENAI"]["API_KEY"],
+            api_key=vaulted_config["TP-SM-PS-OPENAI"],
         )
         return client
 

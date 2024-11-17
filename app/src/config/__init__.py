@@ -12,9 +12,11 @@ static_path = pathlib.Path(__file__).parent.parent / "static"
 cert_path = static_path / "cert.pem"
 key_path = static_path / "key.pem"
 
+vaulted_file_name = "vaulted.toml"
 
 if env_name == "LOCAL":
     file_name = "config.local.toml"
+    vaulted_file_name = "vaulted.local.toml"
     # cert_path = "certs/cert.pem"
     # key_path = "certs/privkey.pem"
 elif env_name == "DEV":
@@ -26,14 +28,17 @@ elif env_name == "PROD":
     cert_path = "/home/ec2-user/certs/cert.pem"
     key_path = "/home/ec2-user/certs/privkey.pem"
 
-
 logger.info(f"Loading config file: {file_name}")
 
 config_path = pathlib.Path(__file__).parent / file_name
 
+vaulted_config_path = pathlib.Path(__file__).parent / vaulted_file_name
+
 try:
     with config_path.open(mode="rb") as file:
         tp_config = tomli.load(file)
+    with vaulted_config_path.open(mode="rb") as file:
+        vaulted_config = tomli.load(file)
 except tomli.TOMLDecodeError as e:
     logger.error(f"Error loading config file: {e}")
     tp_config = {}
