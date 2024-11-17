@@ -9,13 +9,13 @@ WORKDIR /app
 RUN python3 -m venv /app
 
 # Activate the virtual environment and install dependencies
-COPY /app/requirements.txt /app/requirements.txt
+COPY requirements.txt /app/requirements.txt
 RUN . /app/bin/activate && \
     python -m pip install --no-cache-dir --upgrade pip setuptools && \
     python -m pip install --no-cache-dir -r requirements.txt
 
 # Copy the rest of the application code into the container
-COPY /app/src /app/src
+COPY /src /app/src
 
 # Make port 80 available to the world outside this container
 EXPOSE 8000
