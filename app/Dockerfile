@@ -20,6 +20,10 @@ COPY /src /app/src
 # Make port 80 available to the world outside this container
 EXPOSE 8000
 
+ENV TP_ENV=PROD
+
+RUN echo "TP_ENV: $TP_ENV"
+
 # Define environment variable
 ENV PYTHONUNBUFFERED=1
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-
+sudo su
 # Variables
 AWS_REGION="eu-west-2"
 ECR_REPOSITORY="339712985317.dkr.ecr.eu-west-2.amazonaws.com/tp-ai:latest"
@@ -13,6 +13,6 @@ sudo docker pull $ECR_REPOSITORY
 # Run the Docker image
 sudo docker run -d $ECR_REPOSITORY
 
+docker exec -it $(docker ps -q --filter ancestor=339712985317.dkr.ecr.eu-west-2.amazonaws.com/tp-ai:latest) /bin/sh
 
-sudo su
-docker exec -it $(docker ps -q --filter ancestor=339712985317.dkr.ecr.eu-west-2.amazonaws.com/tp-ai:latest) /bin/bash
+docker stop $(docker ps -q --filter ancestor=339712985317.dkr.ecr.eu-west-2.amazonaws.com/tp-ai:latest)
