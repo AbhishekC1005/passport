@@ -2,8 +2,9 @@ cryptography
 fastapi
 httpx
 loguru
+numpy
 openai
-opencv-python
+pillow
 prometheus-fastapi-instrumentator
 pydantic
 pyjwt

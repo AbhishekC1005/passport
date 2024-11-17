@@ -1,50 +1,91 @@
-import base64
 from pathlib import Path
-import cv2
+import base64
+from PIL import Image, ImageOps
 import numpy as np
 from loguru import logger
+import io
 
 
 class ImageProcessing:
+    """
+    A class for processing images, including resizing and encoding them to base64.
+    """
 
-    #just for testing, as we won't pass the path in production version
-    def process_image(self: Path) -> str:
-        img = cv2.imread(str(self))
-        if img is None:
-            raise ValueError(f"Image not found or could not be opened: {self}")
-        height, width = img.shape[:2]
-        min_dimension = 300
-        scale_factor = max(min_dimension / width, min_dimension / height)
-        new_width = int(width * scale_factor)
-        new_height = int(height * scale_factor)
-        resized_image = cv2.resize(img, (new_width, new_height))
-        cv2.imwrite(f'processed_image.jpg', resized_image)
-        _, buffer = cv2.imencode('.jpg', resized_image)
-        img_base64 = base64.b64encode(buffer).decode('utf-8')
+    def _resize_and_encode_image(self, img: Image.Image) -> str:
+        """
+        Resize the image to ensure its smallest dimension is at least 300 pixels,
+        and encode it to a base64 string.
+
+        Args:
+            img (Image.Image): The image to be processed.
+
+        Returns:
+            str: The base64 encoded string of the resized image.
+        """
+        img = ImageOps.exif_transpose(img)  # Correct orientation using EXIF data
+        resized_image = self.resize_image(img)
+        buffer = io.BytesIO()
+        resized_image.save(buffer, format="JPEG")
+        img_base64 = base64.b64encode(buffer.getvalue()).decode('utf-8')
         return img_base64
 
-    def process_image_from_bytes(self: bytes, orientation) -> str:
-        np_arr = np.frombuffer(self, np.uint8)
-        img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-        if img is None:
-            raise ValueError("Image could not be opened from bytes.")
-        height, width = img.shape[:2]
+
+    def resize_image(self, img: Image.Image) -> Image.Image:
+        """
+        Resize the image to ensure its smallest dimension is at least 300 pixels.
+        """
+        width, height = img.size
         min_dimension = 300
         scale_factor = max(min_dimension / width, min_dimension / height)
-        new_width = int(width * scale_factor)
-        new_height = int(height * scale_factor)
-        resized_image = cv2.resize(img, (new_width, new_height))
-        if orientation == 'rotated 90° clockwise':
-            logger.info("Rotating 90 degrees counterclockwise")
-            transformed_image = cv2.rotate(resized_image, cv2.ROTATE_90_COUNTERCLOCKWISE)
-        elif orientation == 'rotated 90° counterclockwise':
-            logger.info("Rotating 90 degrees clockwise")
-            transformed_image = cv2.rotate(resized_image, cv2.ROTATE_90_CLOCKWISE)
-        elif orientation == 'upside down':
-            logger.info("Rotating 180 degrees")
-            transformed_image = cv2.rotate(resized_image, cv2.ROTATE_180)
-        else:
-            transformed_image = resized_image
-        _, buffer = cv2.imencode('.jpg', transformed_image)
-        img_base64 = base64.b64encode(buffer).decode('utf-8')
+        new_size = (int(width * scale_factor), int(height * scale_factor))
+        return img.resize(new_size, Image.ANTIALIAS)
+
+
+    def process_image(self, path: Path) -> str:
+        """
+        Process an image from a file path by resizing and encoding it to base64.
+
+        Args:
+            path (Path): The file path to the image.
+
+        Returns:
+            str: The base64 encoded string of the processed image.
+        """
+        with Image.open(path) as img:
+            return self._resize_and_encode_image(img)
+
+
+
+    def process_image_from_bytes(self, data: bytes, orientation: str) -> str:
+        """
+        Process an image from byte data, apply orientation transformations if needed,
+        and encode it to base64.
+
+        Args:
+            data (bytes): The byte data of the image.
+            orientation (str): The orientation of the image, e.g., 'rotated 90° clockwise'.
+
+        Returns:
+            str: The base64 encoded string of the processed image.
+        """
+        with Image.open(io.BytesIO(data)) as img:
+            img = ImageOps.exif_transpose(img)  # Correct orientation using EXIF data
+        
+            resized_image = self.resize_image(img)
+
+            if orientation == 'rotated 90° clockwise':
+                logger.info("Rotating 90 degrees counterclockwise")
+                transformed_image = resized_image.rotate(-90, expand=True)
+            elif orientation == 'rotated 90° counterclockwise':
+                logger.info("Rotating 90 degrees clockwise")
+                transformed_image = resized_image.rotate(90, expand=True)
+            elif orientation == 'upside down':
+                logger.info("Rotating 180 degrees")
+                transformed_image = resized_image.rotate(180, expand=True)
+            else:
+                transformed_image = resized_image
+
+            buffer = io.BytesIO()
+            transformed_image.save(buffer, format="JPEG")
+            img_base64 = base64.b64encode(buffer.getvalue()).decode('utf-8')
         return img_base64
