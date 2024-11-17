@@ -28,7 +28,7 @@ MODEL = "gpt-4o-mini"
 SECRET = ""
 SECRET_KEY = "secret"
 ALGORITHM = "RS256"
-EXCLUDED_PATHS = ["/health", "/health/", "/docs", "/redoc", "/openapi.json", "/", "/metrics"]
+EXCLUDED_PATHS = ["/health", "/health/", "/docs", "/redoc", "/openapi.json", "/", "/metrics", "/favicon.ico"]
 AUDIENCE = "https://ai.tenancypassport.com"
 ISSUER = "https://tenancypassport.uk.auth0.com/"
 

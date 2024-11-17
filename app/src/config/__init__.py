@@ -15,8 +15,8 @@ key_path = static_path / "key.pem"
 
 if env_name == "LOCAL":
     file_name = "config.local.toml"
-    cert_path = "certs/cert.pem"
-    key_path = "certs/privkey.pem"
+    # cert_path = "certs/cert.pem"
+    # key_path = "certs/privkey.pem"
 elif env_name == "DEV":
     file_name = "config.dev.toml"
     cert_path = "/certs/cert.pem"

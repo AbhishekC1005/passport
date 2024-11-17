@@ -3,6 +3,7 @@ from model.sentiment_extract import SentimentExtract
 from prompt.prompt_helper import PromptHelper
 from prompt.sentiment_helper import SentimentHelper
 from .tp_openai import TpOpenAI
+from loguru import logger
 
 class SentimentProcessor:
     def __init__(self):
@@ -12,17 +13,22 @@ class SentimentProcessor:
 
     def sentiment_processing(self, text: str) -> SentimentExtract:
         sentiment_helper = SentimentHelper()
+        try:
+            messages = [
+                {"role": "system", "content": sentiment_helper.get_sentiment_classification_prompt()},
+                {"role": "system", "content": self.prompt_helper .get_sys_guard()},
+                {"role": "user", "content": text}
+            ]
 
-        messages = [
-            {"role": "system", "content": sentiment_helper.get_sentiment_classification_prompt()},
-            {"role": "system", "content": self.prompt_helper .get_sys_guard()},
-            {"role": "user", "content": text}
-        ]
+            completion = self.client.beta.chat.completions.parse(
+                model=tp_config["OPENAI"]["MODEL"],
+                messages=messages,
+                response_format = SentimentExtract
+            )
 
-        completion = self.client.beta.chat.completions.parse(
-            model=tp_config["OPENAI"]["MODEL"],
-            messages=messages,
-            response_format = SentimentExtract
-        )
+            logger.debug(f"Completion: {completion.choices[0].message}")
+            return completion.choices[0].message.parsed
 
-        return completion.choices[0].message.parsed
+        except Exception as e:
+            logger.error(f"Error processing sentiment: {e}")
+            raise e

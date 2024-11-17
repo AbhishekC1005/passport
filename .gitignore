@@ -169,3 +169,6 @@ pyvenv.cfg
 
 config.local.toml
 vaulted.local.toml
+/certs/cert.pem
+/certs/privkey.pem
+/app/src/config/vaulted.toml
