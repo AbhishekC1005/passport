@@ -31,3 +31,6 @@ ALGORITHM = "RS256"
 EXCLUDED_PATHS = ["/health", "/health/", "/docs", "/redoc", "/openapi.json", "/", "/metrics"]
 AUDIENCE = "https://ai.tenancypassport.com"
 ISSUER = "https://tenancypassport.uk.auth0.com/"
+
+[AWS]
+S3_BUCKET_NAME = "tenancy-passport-assets"

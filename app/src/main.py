@@ -1,4 +1,8 @@
+import pathlib
+import os
 import uvicorn
+import boto3
+from loguru import logger
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
@@ -70,7 +74,74 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def get_certs_from_s3_bucket():
+    s3 = boto3.client('s3')
+    bucket_name = tp_config["AWS"]["S3_BUCKET_NAME"]
+
+    # Download Certificate
+    s3_object_key = 'certs/cert.pem'
+    local_path = pathlib.Path(__file__).parent.parent.parent  / 'certs/'
+
+    # Ensure the directory exists
+    local_path.mkdir(parents=True, exist_ok=True)
+
+    local_cert_path = local_path / 'cert.pem'
+    response_cert = s3.download_file(bucket_name, s3_object_key, local_cert_path)
+
+    logger.info(f'Cert Download: {response_cert}')
+
+    logger.info(f"Downloaded certificate to {local_cert_path}")
+
+    # Download Private Key
+    s3_object_key = 'certs/privkey.pem'
+    local_key_path = local_path / 'privkey.pem'
+    response_key = s3.download_file(bucket_name, s3_object_key, local_key_path)
+
+    logger.info(f'Priv Key Download: {response_key}')
+
+    return cert_path, key_path
+
+
+def get_secrets_for_python_ai():
+    # Set the current directory
+    local_path_to_app = pathlib.Path(__file__).parent.parent
+
+    # Define the output file
+    output_file = local_path_to_app / 'src/config/vaulted.toml'
+
+    logger.info(f"Getting Secrets for Python AI: ({output_file})")
+
+    # Ensure the parent directories exist
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+
+    # Ensure the file exists and clear it
+    with open(output_file, 'w') as f:
+        pass
+
+    # Get the list of parameter names that start with "tp-"
+    ssm_client = boto3.client('ssm', region_name='eu-west-2')
+    response = ssm_client.describe_parameters(
+        ParameterFilters=[{'Key': 'Name', 'Option': 'BeginsWith', 'Values': ['tp-']}]
+    )
+    parameter_names = [param['Name'] for param in response['Parameters']]
+
+    # Loop through each parameter name
+    with open(output_file, 'a') as f:
+        for param_name in parameter_names:
+            # Get the parameter value, decrypting it
+            param_value = ssm_client.get_parameter(
+                Name=param_name, WithDecryption=True
+            )['Parameter']['Value']
+
+            # Append the parameter in the format key = "value" to the output file
+            f.write(f"{param_name.upper()} = \"{param_value}\"\n")
+
+    print(f"Parameters have been saved to {output_file}")
+
 if __name__ == '__main__':
+    get_secrets_for_python_ai()
+    get_certs_from_s3_bucket()
+
     uvicorn.run(
         app,
         host="0.0.0.0",

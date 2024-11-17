@@ -15,8 +15,12 @@ key_path = static_path / "key.pem"
 
 if env_name == "LOCAL":
     file_name = "config.local.toml"
+    cert_path = "certs/cert.pem"
+    key_path = "certs/privkey.pem"
 elif env_name == "DEV":
     file_name = "config.dev.toml"
+    cert_path = "/certs/cert.pem"
+    key_path = "/certs/privkey.pem"
 elif env_name == "PROD":
     file_name = "config.toml"
     cert_path = "/home/ec2-user/certs/cert.pem"
