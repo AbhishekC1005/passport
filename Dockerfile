@@ -2,19 +2,19 @@
 FROM python:3.11-alpine
 
 # Set the working directory in the container
-WORKDIR /
+WORKDIR /app
 
 # Create a virtual environment
-RUN python3 -m venv /venv
+RUN python3 -m venv /app
 
 # Activate the virtual environment and install dependencies
-COPY /app/requirements.txt .
-RUN . /venv/bin/activate && \
+COPY /app/requirements.txt /app/requirements.txt
+RUN . /app/bin/activate && \
     python -m pip install --no-cache-dir --upgrade pip setuptools && \
     python -m pip install --no-cache-dir -r requirements.txt
 
 # Copy the rest of the application code into the container
-COPY /app/src .
+COPY /app/src /app/src
 
 # Make port 80 available to the world outside this container
 EXPOSE 8000
@@ -22,6 +22,8 @@ EXPOSE 8000
 # Define environment variable
 ENV PYTHONUNBUFFERED=1
 
+WORKDIR /app/src
+
 # Run the application using the virtual environment
-CMD ["/bin/sh", "-c", ". /venv/bin/activate && python main.py"]
+CMD ["/bin/sh", "-c", ". /app/bin/activate && python main.py"]
 
