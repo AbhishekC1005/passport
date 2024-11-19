@@ -1,10 +1,8 @@
 from pathlib import Path
 import base64
 from PIL import Image, ImageOps
-import numpy as np
 from loguru import logger
 import io
-
 
 class ImageProcessing:
     """
@@ -29,7 +27,6 @@ class ImageProcessing:
         img_base64 = base64.b64encode(buffer.getvalue()).decode('utf-8')
         return img_base64
 
-
     def resize_image(self, img: Image.Image) -> Image.Image:
         """
         Resize the image to ensure its smallest dimension is at least 300 pixels.
@@ -38,8 +35,7 @@ class ImageProcessing:
         min_dimension = 300
         scale_factor = max(min_dimension / width, min_dimension / height)
         new_size = (int(width * scale_factor), int(height * scale_factor))
-        return img.resize(new_size, Image.ANTIALIAS)
-
+        return img.resize(new_size, Image.LANCZOS)
 
     def process_image(self, path: Path) -> str:
         """
@@ -53,8 +49,6 @@ class ImageProcessing:
         """
         with Image.open(path) as img:
             return self._resize_and_encode_image(img)
-
-
 
     def process_image_from_bytes(self, data: bytes, orientation: str) -> str:
         """
@@ -70,7 +64,7 @@ class ImageProcessing:
         """
         with Image.open(io.BytesIO(data)) as img:
             img = ImageOps.exif_transpose(img)  # Correct orientation using EXIF data
-        
+
             resized_image = self.resize_image(img)
 
             if orientation == 'rotated 90° clockwise':

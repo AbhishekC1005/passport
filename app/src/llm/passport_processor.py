@@ -32,10 +32,12 @@ class PassportProcessor:
 
     def passport_processing(self, file_name: str) -> PassportExtract:
         image_file = Path(__file__).parent.parent / file_name
-        base64_image_data = ImageProcessing.process_image(image_file)
+        image_processing = ImageProcessing()
+        base64_image_data = image_processing.process_image(image_file)
         return self._process_passport(base64_image_data)
 
     def passport_processing_from_bytes(self, file_bytes: bytes, orientation) -> PassportExtract:
         # base64_image_data = base64.b64encode(file_bytes).decode('utf-8')
-        base64_image_data = ImageProcessing.process_image_from_bytes(file_bytes, orientation)
+        image_processing = ImageProcessing()
+        base64_image_data = image_processing.process_image_from_bytes(file_bytes, orientation)
         return self._process_passport(base64_image_data)
