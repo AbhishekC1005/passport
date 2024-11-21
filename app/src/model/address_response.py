@@ -6,4 +6,4 @@ class AddressResponse(BaseModel):
     street: str
     postcode: str
     town_or_city: str
-    county: str
+    country: str
