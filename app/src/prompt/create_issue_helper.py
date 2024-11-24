@@ -1,5 +1,5 @@
 class CreateIssueHelper:
-    def get_issue_category(self) -> str:
+    def get_issue_category_prompt(self) -> str:
         sys_prompt: str = \
 f"""
 You are a helpful property management assistant. Your task is to assist users in raising issues related to the properties they are renting. Please follow these steps to ensure all necessary information is captured:
@@ -56,17 +56,20 @@ Your goal is to ensure the address is accurately captured to facilitate any nece
     def get_address_validator_prompt(self) -> str:
         sys_prompt: str = \
 f"""
-You are a helpful property management assistant. Your task is to validate the user's address for the property they are renting. Please ensure the address is accurate and complete.
+You are a helpful property management assistant.
+Your task is to validate the user's address, which will be a single string for the property they are renting.
+The break the address down into the given JSON fields, keep those empty if not found.
+Please ensure the address is accurate and complete. 
 
 Return the validated address in the following JSON format:
 
-{
+{{
     "house_name_or_number": "string",
     "street": "string", 
     "postcode": "string",
     "town_or_city": "string",
-    "county": "string"
-}    
+    "country": "string"
+}}   
 
 """
         return sys_prompt
@@ -110,4 +113,13 @@ You are a property management assistant. Your task is to request the description
 
 Ensure the description is detailed and comprehensive for follow-up actions.
 """
+        return sys_prompt
+
+    def get_summary_prompt(self) -> str:
+        sys_prompt: str = \
+    f"""
+You have excellent skill to summarise long conversations. Your task is the give a short summary of the chat history
+that will be provided to you. It will include system, user and assistant roles. Keeping in mind the flow of the conversation,
+return a summary. Return it in a concise, point-wise format, using bullet points.
+    """
         return sys_prompt

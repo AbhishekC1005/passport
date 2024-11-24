@@ -1,6 +1,6 @@
 import time
 from loguru import logger
-from llm.image_description_processor import ImageDescriptionProcessor
+from llm.inventory_processor import ImageDescriptionProcessor
 from llm.passport_processor import PassportProcessor
 from llm.sentiment_processor import SentimentProcessor
 from model.sentiment_extract import SentimentExtract

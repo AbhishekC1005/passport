@@ -1,8 +1,8 @@
 import base64
 from pathlib import Path
 from config import tp_config
-from model.image_description import ImageDescription
-from prompt.image_description_helper import ImageDescriptionHelper
+from model.inventory_extract import ImageDescription
+from prompt.inventory_helper import ImageDescriptionHelper
 from prompt.prompt_helper import PromptHelper
 from .tp_openai import TpOpenAI
 

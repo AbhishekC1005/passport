@@ -2,6 +2,7 @@ from loguru import logger
 from fastapi import APIRouter, HTTPException
 from llm.create_issue_processor import CreateIssueProcessor
 from model.address_response import AddressResponse
+from model.address import Address
 from model.issue_dates import IssueDates
 from model.issue_descrition_response import IssueDescriptionResponse
 from model.response_models import IssueCategoryResponse
@@ -9,20 +10,23 @@ from model.response_models import IssueCategoryResponse
 router = APIRouter(prefix="/api/v1/create_issue")
 create_issue_processor = CreateIssueProcessor()
 
-@router.get("/issue_category", tags=["create_issue"], response_model=IssueCategoryResponse)
-async def get_issue_category():
+
+@router.post("/issue_category", tags=["create_issue"], response_model=IssueCategoryResponse)
+async def get_issue_category(description: IssueDescriptionResponse):
     """
     Retrieve the category of the issue reported by the user.
 
     Returns:
         IssueCategoryResponse: A JSON object containing the issue category.
     """
+    logger.info(description)
     try:
-        category = create_issue_processor.request_issue_category()
-        return {"issue_category": category}
+        category = create_issue_processor.request_issue_category(description.issue_description)
+        return category
     except Exception as e:
         logger.error(f"Error getting issue category: {e}")
         raise HTTPException(status_code=500, detail="Error processing issue category")
+
 
 @router.get("/address", tags=["create_issue"], response_model=AddressResponse)
 async def get_address():
@@ -55,6 +59,7 @@ async def get_issue_description():
         logger.error(f"Error getting issue description: {e}")
         raise HTTPException(status_code=500, detail="Error processing issue description")
 
+
 @router.get("/issue_dates", tags=["create_issue"], response_model=IssueDates)
 async def get_issue_dates():
     """
@@ -70,9 +75,8 @@ async def get_issue_dates():
         logger.error(f"Error getting issue dates: {e}")
         raise HTTPException(status_code=500, detail="Error processing issue dates")
 
-
-@router.get("/validate_address", tags=["create_issue"], response_model=AddressResponse)
-async def validate_address():
+@router.get("/validate_address/{threadId}", tags=["create_issue"], response_model=AddressResponse)
+async def validate_address(address: Address, threadId: str):
     """
     Validate and format the address provided by the user.
 
@@ -80,9 +84,9 @@ async def validate_address():
         AddressResponse: A JSON object containing the validated and formatted address.
     """
     try:
-        validated_address = create_issue_processor.validate_and_format_address()
-        return {"validated_address": validated_address}
+
+        validated_address: AddressResponse = create_issue_processor.request_address_validator(address.address, threadId, entityId=str(0))
+        return validated_address
     except Exception as e:
         logger.error(f"Error validating address: {e}")
         raise HTTPException(status_code=500, detail="Error validating address")
-

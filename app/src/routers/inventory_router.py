@@ -1,9 +1,9 @@
 from fastapi import APIRouter, File, UploadFile
-from llm.image_description_processor import ImageDescriptionProcessor
-from model.image_description import ImageDescription
+from llm.inventory_processor import ImageDescriptionProcessor
+from model.inventory_extract import ImageDescription
 import os
 
-router = APIRouter(prefix="/api/v1/image_description")
+router = APIRouter(prefix="/api/v1/inventory")
 image_description_processor = ImageDescriptionProcessor()
 
 @router.post("/process/", tags=["image_description"])
