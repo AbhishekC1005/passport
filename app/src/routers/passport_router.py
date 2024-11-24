@@ -1,6 +1,7 @@
 from loguru import logger
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, File, UploadFile, Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from llm.passport_processor import PassportProcessor
 from llm.tp_openai import TpOpenAI
@@ -9,10 +10,14 @@ import os
 
 router = APIRouter(prefix="/api/v1/passport")
 passport_processor = PassportProcessor()
+security = HTTPBearer()
 
 
 @router.post("/process/", tags=["passport"])
-async def process_passport(file: UploadFile = File(...)) -> PassportExtract:
+async def process_passport(
+    file: UploadFile = File(...),
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> PassportExtract:
     allowed_extensions = [".pdf", ".png", ".jpg", ".jpeg"]
     file_extension = os.path.splitext(file.filename)[1].lower()
 

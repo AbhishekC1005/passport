@@ -137,8 +137,8 @@ class CreateIssueProcessor:
 
 
         return completion.choices[0].message.parsed
-    
-    def request_issue_dates(self) -> IssueDates:
+
+    def request_issue_dates(self, issue_dates: str) -> IssueDates:
         """
         Requests the issue dates from the user.
 
@@ -148,6 +148,7 @@ class CreateIssueProcessor:
         messages = [
             {"role": "system", "content": self.create_issue_helper.get_issue_dates()},
             {"role": "system", "content": self.prompt_helper .get_sys_guard()},
+            {"role": "user", "content": issue_dates},
         ]
 
         completion = self.client.beta.chat.completions.parse(

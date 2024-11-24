@@ -11,6 +11,13 @@ from routers import sentiment_router, passport_router, health_router, favicon_ro
 from middleware.jwt_middleware import JWTMiddleware
 from prometheus_fastapi_instrumentator import Instrumentator
 
+security_scheme = {
+    "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+    }
+}
 
 def custom_openapi():
     if app.openapi_schema:
@@ -25,22 +32,34 @@ def custom_openapi():
     openapi_schema["info"]["x-logo"] = {
         "url": "https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png"
     }
+
+    # Add JWT Bearer Auth to OpenAPI schema
+    openapi_schema["components"]["securitySchemes"] = security_scheme
+
+    # Apply the security scheme globally
+    openapi_schema["security"] = [{"BearerAuth": []}]
+
     app.openapi_schema = openapi_schema
     return app.openapi_schema
 
 tags_metadata = [
     {
-        "name": "health",
-        "description": "Health Checking Endpoint.",
-    },
-    {
         "name": "passport",
-        "description": "Operations related to passport processing.",
+        "description": "Operations related to passport processing. Requires authentication.",
     },
     {
         "name": "sentiment",
-        "description": "Operations related to sentiment analysis.",
+        "description": "Operations related to sentiment analysis. Requires authentication.",
+    },
+    {
+        "name": "health",
+        "description": "Health Checking Endpoint. Does not require authentication.",
+    },
+    {
+        "name": "create_issue",
+        "description": "Create an issue. Requires authentication.",
     }
+
 ]
 
 app = FastAPI(title="Tenancy Passport AI", favicon="/favicon.ico",  docs_url="/docs", redoc_url="/redoc", openapi_tags=tags_metadata)
