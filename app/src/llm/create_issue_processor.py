@@ -14,6 +14,7 @@ from loguru import logger
 from model.response_models import IssueCategoryResponse
 from store.messages import Messages
 from store.thread import Thread
+from uuid_extensions import uuid7, uuid7str
 
 class CreateIssueProcessor:
     def __init__(self):
@@ -43,8 +44,9 @@ class CreateIssueProcessor:
             {"role": "user", "content": issue_description}
         ]
 
-        threadId = str(random.randint(0,1000))
-        entityId = str(random.randint(0,1000))
+        threadId = uuid7str()
+        entityId = uuid7str()
+
         # self.messages.store_messages(messages[0], threadId, entityId, "bot")
         # self.messages.store_messages(messages[1], threadId, entityId, "bot")
         self.messages.store_messages(messages[2], threadId, entityId, "tenant")

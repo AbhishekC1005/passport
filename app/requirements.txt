@@ -16,3 +16,4 @@ starlette
 tomli
 uvicorn
 boto3
+uuid7
