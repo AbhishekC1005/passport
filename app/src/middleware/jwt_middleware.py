@@ -1,5 +1,3 @@
-import re
-
 import jwt
 import httpx
 from fastapi import Request, HTTPException
@@ -14,7 +12,6 @@ from threading import Lock
 public_keys_cache: Dict[str, Any] = {}
 jwks_url: Optional[str] = None
 cache_lock = Lock()
-
 
 class JWTMiddleware(BaseHTTPMiddleware):
     def __init__(self, app: Any) -> None:
@@ -60,12 +57,6 @@ class JWTMiddleware(BaseHTTPMiddleware):
             return key
 
     async def dispatch(self, request: Request, call_next: Any) -> Any:
-
-        # path = request.url.path
-        # if any(re.match(pattern, path) for pattern in self.excluded_paths):
-        #     response = await call_next(request)
-        #     return response
-
         if request.url.path in self.excluded_paths:
             return await call_next(request)
 
@@ -88,14 +79,12 @@ class JWTMiddleware(BaseHTTPMiddleware):
             if rsa_key is None:
                 raise HTTPException(status_code=401, detail="Invalid token")
 
-            payload: Dict[str, Any] = jwt.decode(token, rsa_key, algorithms=[self.algorithm], audience=self.audience,
-                                                 issuer=self.issuer)
+            payload: Dict[str, Any] = jwt.decode(token, rsa_key, algorithms=[self.algorithm], audience=self.audience, issuer=self.issuer)
             request.state.user = payload  # Store the payload in request state for later use
-        # except jwt.ExpiredSignatureError as ex:
-        #     return JSONResponse(status_code=401, content={"detail": "Token has expired: " + str(ex)})
-        # except jwt.InvalidTokenError as ex:
-        #     return JSONResponse(status_code=401, content={"detail": "Invalid token: " + str(ex)})
-        except Exception as e:
-            print(e)
+        except jwt.ExpiredSignatureError as ex:
+            return JSONResponse(status_code=401, content={"detail": "Token has expired: " + str(ex)})
+        except jwt.InvalidTokenError as ex:
+            return JSONResponse(status_code=401, content={"detail": "Invalid token: " + str(ex)})
+
         response = await call_next(request)
         return response
