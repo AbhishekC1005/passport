@@ -161,8 +161,8 @@ def get_secrets_for_python_ai():
     print(f"Parameters have been saved to {output_file}")
 
 if __name__ == '__main__':
-    # get_secrets_for_python_ai()
-    # get_certs_from_s3_bucket()
+    get_secrets_for_python_ai()
+    get_certs_from_s3_bucket()
 
     uvicorn.run(
         app,
