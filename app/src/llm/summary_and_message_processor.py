@@ -55,7 +55,7 @@ class SummaryProcessor:
 
         return summary_response
 
-    def fetch_summary(self, thread_id) -> dict:
+    def fetch_summary(self, thread_id) -> SummaryResponse:
 
         summary = self.summary.find_one({"threadId": thread_id})
         if summary:

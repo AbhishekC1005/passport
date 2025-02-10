@@ -166,6 +166,7 @@ pyvenv.cfg
 /app/bin/
 /app/include/
 /app/lib/
+app/src/test_certs
 
 config.local.toml
 vaulted.local.toml
