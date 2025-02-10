@@ -89,7 +89,7 @@ If multiple appliances exist, include them all in the "appliance_details" array.
 
     These headings are important context for fetching the corresponding values.
     
-    - Step 2: Extract the "next inspection due on or before" date
+    - Step 2: Extract the "next inspection due on or before" date. Just keep the date DD/MM/YYYY, with no words before or after it.
 
     - Step 3: Return Data in JSON Format
     Output the extracted data in the following format:
