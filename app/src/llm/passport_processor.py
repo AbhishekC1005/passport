@@ -36,7 +36,7 @@ class PassportProcessor:
         base64_image_data = image_processing.process_image(image_file)
         return self._process_passport(base64_image_data)
 
-    def passport_processing_from_bytes(self, file_bytes: bytes, orientation) -> PassportExtract:
+    def passport_processing_from_bytes(self, file_bytes: bytes, orientation="upright") -> PassportExtract:
         # base64_image_data = base64.b64encode(file_bytes).decode('utf-8')
         image_processing = ImageProcessing()
         base64_image_data = image_processing.process_image_from_bytes(file_bytes, orientation)
