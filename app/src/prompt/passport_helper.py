@@ -13,7 +13,12 @@ Please extract the following details:
 - Passport Number
 - Nationality
 - Date of Birth
+- Gender/Sex
 - Expiry Date
+
+For gender return: 
+"Male" for "M"
+"Female" for "F"
 
 Additionally, validate if the passport has expired based on the current date. Also return the orientation of the image that you have determined. 
 
@@ -27,6 +32,7 @@ Return the extracted information and the validation result with orientation deta
   "nationality": "Country",
   "date_of_birth": "YYYY-MM-DD",
   "expiry_date": "YYYY-MM-DD",
+  "gender": "Male",
   "is_expired": false,
   "orientation": "upright"
 }}
