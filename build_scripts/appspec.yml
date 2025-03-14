@@ -5,6 +5,8 @@ os: linux
 files:
   - source: /
     destination: /home/ec2-user/ai/
+    
+file_exists_behavior: OVERWRITE
 
 hooks:
   # Stop the application
