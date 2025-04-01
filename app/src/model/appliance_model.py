@@ -1,9 +1,11 @@
 from model.appliance_extract import ApplianceExtract
+from pydantic import BaseModel
 
 
-class Appliance:
+class Appliance(BaseModel):
+    gas_cert_id: str
     location: str
-    applianceType: str
+    appliance_type: str
     make: str
     model: str
     flue_type: str
@@ -19,4 +21,3 @@ class Appliance:
         self.flue_type = extract.flue_type
         self.landlords_appliance = extract.landlords_appliance
         self.appliance_inspected = extract.appliance_inspected
-
