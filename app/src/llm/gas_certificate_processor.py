@@ -37,7 +37,7 @@ class GasCertificateProcessor:
         gas_certificate_helper = GasCertificateHelper()
 
         messages = [
-            {"role": "system", "content": gas_certificate_helper.get_gas_certificate_processing_prompt()},
+            {"role": "system", "content": gas_certificate_helper.get_gas_certificate_processing_prompt_from_text()},
             {"role": "system", "content": self.prompt_helper.get_sys_guard()},
             {"role": "user", "content": text}
         ]
