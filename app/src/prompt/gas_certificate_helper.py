@@ -115,7 +115,7 @@ If multiple appliances exist, include them all in the "appliance_details" array.
           "appliance_inspected": "YES/NO"
         }
       ],
-      "next_inspection_due": "2025-01-01"
+      "next_inspection_due": "01/01/2025"
     }
 
     Important Instructions:
