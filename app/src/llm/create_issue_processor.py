@@ -1,13 +1,14 @@
 from config import tp_config
 from model.address_response import AddressResponse
 from model.issue_dates import IssueDates
+from model.message_analysis_response import AnalysisResponse
 from prompt.create_issue_helper import CreateIssueHelper
 from prompt.prompt_helper import PromptHelper
 from .tp_openai import TpOpenAI
 from model.response_models import IssueCategoryResponse
 from store.messages import Messages
 from store.thread import Thread
-from uuid_extensions import uuid7str
+
 
 class CreateIssueProcessor:
     def __init__(self):
@@ -19,6 +20,24 @@ class CreateIssueProcessor:
         self.thread = Thread()
         self.create_issue_helper = CreateIssueHelper()
 
+    def analyze_message(self, message: str, context: str) -> str:
+
+        messages = [
+            {"role": "system", "content": self.create_issue_helper.get_analyze_message_prompt()},
+            {"role": "user", "content": message},
+            {"role": "system", "content": context}
+        ]
+
+        completion = self.client.beta.chat.completions.parse(
+            model=tp_config["OPENAI"]["MODEL"],
+            messages=messages,
+            response_format=AnalysisResponse
+        )
+
+        analysis: AnalysisResponse = completion.choices[0].message.parsed
+
+        return analysis.response
+
     def request_issue_category(self, issue_description: str) -> IssueCategoryResponse:
         """
         Requests the issue category from the OpenAI model.
@@ -28,23 +47,9 @@ class CreateIssueProcessor:
         """
 
         messages = [
-            {"role": "system", "content": self.create_issue_helper.get_issue_category_question_prompt()},
-            {"role": "system", "content": self.prompt_helper.get_sys_guard()},
+            {"role": "system", "content": self.create_issue_helper.get_issue_category_prompt()},
+            {"role": "user", "content": issue_description}
         ]
-
-        completion = self.client.beta.chat.completions.parse(
-            model=tp_config["OPENAI"]["MODEL"],
-            messages=messages,
-        )
-
-        messages.append({"role": "system", "content": self.create_issue_helper.get_issue_category_prompt()})
-        messages.append({"role": "user", "content": issue_description})
-
-        threadId = uuid7str()
-        entityId = uuid7str()
-
-        self.messages.store_messages({"role": "assistant", "content": completion.choices[0].message.content}, threadId, entityId, "bot")
-        self.messages.store_messages(messages[3], threadId, entityId, "tenant")
 
         completion = self.client.beta.chat.completions.parse(
             model=tp_config["OPENAI"]["MODEL"],
@@ -53,10 +58,6 @@ class CreateIssueProcessor:
         )
 
         category: IssueCategoryResponse = completion.choices[0].message.parsed
-
-        self.messages.store_messages({"role": "assistant", "content": category.issue_category}, threadId, entityId, "bot")
-
-        self.thread.store_thread(threadId, category=category.issue_category)
 
         return category
 
