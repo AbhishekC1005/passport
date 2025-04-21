@@ -1,11 +1,11 @@
 from loguru import logger
 from fastapi import APIRouter, HTTPException
-from llm.summary_and_message_processor import SummaryProcessor
+from llm.summary_and_message_processor import SummaryMessageProcessor
 from model.summary_response import SummaryResponse
 from model.thread import Thread
 
 router = APIRouter(prefix="/api/v1")
-summary_processor = SummaryProcessor()
+summary_processor = SummaryMessageProcessor()
 
 @router.post("/summary/{thread_id}")
 async def summarize(thread_id : str) -> SummaryResponse:
