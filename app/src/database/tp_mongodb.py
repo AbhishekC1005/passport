@@ -1,34 +1,16 @@
 from config import tp_config, vaulted_config
-from pymongo import MongoClient
+from pymongo import MongoClient, WriteConcern
+
+
+# Remove the port from the mongodb+srv connection string
+mongo_client = MongoClient(f'mongodb+srv://{tp_config["MONGO_DB"]["USER"]}:{vaulted_config["TP-SM-PS-MONGO"]}@{tp_config["MONGO_DB"]["HOST"]}/?retryWrites=true&w=majority&appName={tp_config["MONGO_DB"]["APP_NAME"]}')
+
+db = mongo_client[tp_config["MONGO_DB"]["DB_NAME"]]
 
 class TpMongoDB:
 
     def get_mongodb_collection(self, collection_name):
-        host = tp_config["MONGO_DB"]["HOST"]
-        port = tp_config["MONGO_DB"]["PORT"]
-        user = tp_config["MONGO_DB"]["USER"]
-        password = vaulted_config["TP-SM-PS-MONGO"]
-        replica_set = tp_config["MONGO_DB"]["REPLICA_SET"]
-        auth_db = tp_config["MONGO_DB"]["AUTH_DB"]
-        retry_writes = tp_config["MONGO_DB"]["RETRY_WRITES"]
-        retry_reads = tp_config["MONGO_DB"]["RETRY_READS"]
-        write_concern = tp_config["MONGO_DB"]["WRITE_CONCERN"]
-        app_name = tp_config["MONGO_DB"]["APP_NAME"]
-
-        client = MongoClient(
-            host=host,
-            port=port,
-            username=user,
-            password=password,
-            replicaSet=replica_set,
-            authSource=auth_db,
-            retryWrites=retry_writes,
-            retryReads=retry_reads,
-            w=write_concern,
-            appname=app_name
-        )
-
-        db = client[tp_config["MONGO_DB"]["DB_NAME"]]
+        
         collection = db.get_collection(collection_name)
 
         return collection
