@@ -1,23 +1,33 @@
-from fastapi import APIRouter, File, UploadFile, Form
+from http.client import HTTPException
+
+from fastapi import APIRouter
 from llm.image_description_processor import ImageDescriptionProcessor
-from model.image_title_and_description import ImageTitleAndDescription
+from model.Image_request import ImageRequest
 from loguru import logger
-import os
+from routers.gas_certificate_router import s3
 
 router = APIRouter(prefix="/api/v1/describe-image")
 image_processor = ImageDescriptionProcessor()
 
+@router.post("")
+async def process_image_from_s3(
+        request: ImageRequest
+):
+    logger.info(request.model_dump())
+    url: str = request.getUrl()
+    logger.info("URL: " + url)
+    bucket_name = "tenancy-passport-gallery"
+    try:
+        response = s3.get_object(Bucket=bucket_name, Key=url)
+        contents: bytes = response['Body'].read()
 
-@router.post("", tags=["image_description"])
-async def process_image(type: str = Form(), file: UploadFile = File(...)) -> ImageTitleAndDescription:
-    allowed_extensions = [".png", ".jpg", ".jpeg"]
-    file_extension = os.path.splitext(file.filename)[1].lower()
+        image_result = image_processor.image_processing_from_bytes(contents, request.getCategory())
 
-    if file_extension not in allowed_extensions:
-        raise ValueError("Invalid file type. Only PNG and JPEG files are allowed.")
+        logger.info(image_result.title)
+        logger.info(image_result.description)
 
-    contents: bytes = await file.read()
-    image_result = image_processor.image_processing_from_bytes(contents, type)
-    return image_result
+        return image_result
 
+    except Exception as e:
+        raise HTTPException(e)
 
