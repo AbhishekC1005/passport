@@ -9,7 +9,7 @@ from fastapi.openapi.utils import get_openapi
 from config import tp_config, cert_path, key_path
 from routers import sentiment_router, passport_router, health_router, favicon_router, docs_router, create_issue_router, \
     image_fault_router, summary_and_message_router, gas_certificate_router, suggestions_router, \
-    electric_certificate_router, chatbot_router
+    electric_certificate_router, chatbot_router, inventory_router, describe_image_router
 from middleware.jwt_middleware import JWTMiddleware
 from prometheus_fastapi_instrumentator import Instrumentator
 
@@ -82,6 +82,8 @@ app.include_router(suggestions_router.router)
 app.include_router(electric_certificate_router.router)
 app.include_router(chatbot_router.router)
 app.include_router(docs_router.router)
+app.include_router(inventory_router.router)
+app.include_router(describe_image_router.router)
 
 
 instrumentator = Instrumentator(
