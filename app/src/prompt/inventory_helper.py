@@ -24,7 +24,7 @@ Please return your output in the following JSON format:
         return sys_prompt
 
     def get_image_description_prompt(self, type: str) -> str:
-        if type == "PROPERTY":
+        if type == "PROPERTY_GALLERY":
             sys_prompt = """
 
                         Please analyze this property image and return a JSON object with a catchy marketing title and compelling description. Focus on the notable features visible in the image (such as architectural elements, design style, amenities, lighting, space, views, materials, or unique selling points).
@@ -49,7 +49,7 @@ Please return your output in the following JSON format:
 
             return sys_prompt
 
-        elif type == "INVENTORY":
+        elif type == "INVENTORY_ITEM":
 
             sys_prompt = """
             Please analyze this property image and return a JSON object with a brief, direct title and concise description. Focus only on the key features visible in the image (such as room type, notable elements, or primary selling points).
