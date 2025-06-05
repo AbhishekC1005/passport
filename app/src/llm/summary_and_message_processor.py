@@ -28,12 +28,12 @@ class SummaryMessageProcessor:
     def store_message(self, message, thread_id, persona_id=None, persona=None):
         self.messages_store.store_messages(message=message, thread_id=thread_id, persona_id=persona_id, persona=persona)
 
-    def summarize_thread(self, threadId) -> SummaryResponse:
+    def summarize_thread(self, thread_id) -> SummaryResponse:
 
         chat_history = ""
 
         result = self.messages.find_one(
-            {"threadId": str(threadId)},
+            {"thread_id": str(thread_id)},
             {"messages.role": 1, "messages.content": 1, "_id": 0}
         )
 
@@ -56,14 +56,14 @@ class SummaryMessageProcessor:
 
         summary_response = completion.choices[0].message.parsed
 
-        self.summary.update_one({"threadId": str(threadId)},
+        self.summary.update_one({"thread_id": str(thread_id)},
             {"$set": {"summary": summary_response.summary, "summarised_on": datetime.now()}}, upsert=True)
 
         return summary_response
 
     def fetch_summary(self, thread_id) -> SummaryResponse:
 
-        summary = self.summary.find_one({"threadId": thread_id}, {"summary": 1, "_id": 0})
+        summary = self.summary.find_one({"thread_id": thread_id}, {"summary": 1, "_id": 0})
         if summary:
             return summary
         else:
@@ -71,8 +71,8 @@ class SummaryMessageProcessor:
             raise HTTPException(status_code=404, detail="Summary not found")
 
     def fetch_history(self, thread_id) -> History:
-        thread = self.thread.find_one({"threadId": thread_id})
-        summary = self.summary.find_one({"threadId": thread_id})
+        thread = self.thread.find_one({"thread_id": thread_id})
+        summary = self.summary.find_one({"thread_id": thread_id})
 
         history = History()
 
