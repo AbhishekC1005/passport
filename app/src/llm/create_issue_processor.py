@@ -1,3 +1,5 @@
+import datetime
+
 from config import tp_config
 from model.address_response import AddressResponse
 from model.issue_dates import IssueDates
@@ -8,6 +10,8 @@ from .tp_openai import TpOpenAI
 from model.response_models import IssueCategoryResponse
 from store.messages import Messages
 from store.thread import Thread
+from loguru import logger
+from tools.date_tool import DateTool
 
 
 class CreateIssueProcessor:
@@ -19,8 +23,9 @@ class CreateIssueProcessor:
         self.messages = Messages()
         self.thread = Thread()
         self.create_issue_helper = CreateIssueHelper()
+        self.date_tool = DateTool()
 
-    def analyze_message(self, message: str, context: str) -> str:
+    def analyze_message(self, thread_id: str, message: str, context: str) -> AnalysisResponse:
 
         messages = [
             {"role": "system", "content": self.create_issue_helper.get_analyze_message_prompt()},
@@ -36,7 +41,42 @@ class CreateIssueProcessor:
 
         analysis: AnalysisResponse = completion.choices[0].message.parsed
 
-        return analysis.response
+        logger.info("NEW ANALYSIS GENERATED!")
+
+        logger.info(analysis.model_dump())
+
+        past_analysis_dict = self.thread.get_analysis(thread_id)
+        past_analysis = AnalysisResponse(**past_analysis_dict) if past_analysis_dict else None
+
+        if past_analysis is None:
+            logger.error("NO HISTORY FOUND!!")
+            self.thread.store_analysis(thread_id, analysis)
+            return analysis
+
+        if analysis.category == "start_date":
+            logger.info("DATE")
+            past_analysis.issue.start_date = self.date_tool.map_relative_to_date(analysis.response)
+            logger.info(past_analysis.issue.start_date)
+
+        if analysis.category == "description":
+            logger.info("DESCRIPTION")
+            past_analysis.issue.description = analysis.issue.description + "\n" + past_analysis.issue.description
+            past_analysis.issue.severity = analysis.issue.severity
+
+        if analysis.category == "room":
+            logger.info("ROOM")
+            past_analysis.issue.room = analysis.issue.room
+
+        if analysis.category == "notes":
+            logger.info("NOTES")
+            past_analysis.issue.access_notes = past_analysis.issue.access_notes + "\n" + analysis.issue.access_notes
+
+        past_analysis.response = analysis.response
+        past_analysis.category = analysis.category
+
+        self.thread.store_analysis(thread_id, past_analysis)
+
+        return past_analysis
 
     def request_issue_category(self, issue_description: str) -> IssueCategoryResponse:
         """
@@ -54,7 +94,7 @@ class CreateIssueProcessor:
         completion = self.client.beta.chat.completions.parse(
             model=tp_config["OPENAI"]["MODEL"],
             messages=messages,
-            response_format = IssueCategoryResponse
+            response_format=IssueCategoryResponse
         )
 
         category: IssueCategoryResponse = completion.choices[0].message.parsed
@@ -70,17 +110,17 @@ class CreateIssueProcessor:
         """
         messages = [
             {"role": "system", "content": self.create_issue_helper.get_address_prompt()},
-            {"role": "system", "content": self.prompt_helper .get_sys_guard()},
+            {"role": "system", "content": self.prompt_helper.get_sys_guard()},
         ]
 
         completion = self.client.beta.chat.completions.parse(
             model=tp_config["OPENAI"]["MODEL"],
             messages=messages,
-            response_format = str
+            response_format=str
         )
 
         return completion.choices[0].message.parsed
-    
+
     def request_address_validator(self, address: str, threadId: str, entityId: str) -> AddressResponse:
         """
         Requests the address from the user.
@@ -91,7 +131,7 @@ class CreateIssueProcessor:
 
         messages = [
             {"role": "system", "content": self.create_issue_helper.get_address_validator_prompt()},
-            {"role": "system", "content": self.prompt_helper .get_sys_guard()},
+            {"role": "system", "content": self.prompt_helper.get_sys_guard()},
             {"role": "user", "content": address},
         ]
 
@@ -100,12 +140,13 @@ class CreateIssueProcessor:
         completion = self.client.beta.chat.completions.parse(
             model=tp_config["OPENAI"]["MODEL"],
             messages=messages,
-            response_format = AddressResponse
+            response_format=AddressResponse
         )
 
         validated_address: AddressResponse = completion.choices[0].message.parsed
 
-        self.messages.store_messages({"role": "assistant", "content": validated_address.dict()}, threadId, entityId, "tenant")
+        self.messages.store_messages({"role": "assistant", "content": validated_address.dict()}, threadId, entityId,
+                                     "tenant")
 
         return validated_address
 
@@ -118,16 +159,14 @@ class CreateIssueProcessor:
         """
         messages = [
             {"role": "system", "content": self.create_issue_helper.get_issue_description()},
-            {"role": "system", "content": self.prompt_helper .get_sys_guard()},
+            {"role": "system", "content": self.prompt_helper.get_sys_guard()},
         ]
 
         completion = self.client.beta.chat.completions.parse(
             model=tp_config["OPENAI"]["MODEL"],
             messages=messages,
-            response_format = str
+            response_format=str
         )
-
-
 
         return completion.choices[0].message.parsed
 
@@ -140,15 +179,14 @@ class CreateIssueProcessor:
         """
         messages = [
             {"role": "system", "content": self.create_issue_helper.get_issue_dates()},
-            {"role": "system", "content": self.prompt_helper .get_sys_guard()},
+            {"role": "system", "content": self.prompt_helper.get_sys_guard()},
             {"role": "user", "content": issue_dates},
         ]
 
         completion = self.client.beta.chat.completions.parse(
             model=tp_config["OPENAI"]["MODEL"],
             messages=messages,
-            response_format = IssueDates
+            response_format=IssueDates
         )
 
         return completion.choices[0].message.parsed
-    
