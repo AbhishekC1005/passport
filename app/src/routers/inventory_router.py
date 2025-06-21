@@ -1,15 +1,20 @@
 from http.client import HTTPException
-
+from fastapi.responses import JSONResponse
 from fastapi import APIRouter, File, UploadFile
 from llm.inventory_processor import InventoryProcessor
 from model.inventory_extract import ImageDescription
 import os
 from loguru import logger
 from model.inventory_request import InventoryRequest
+from processing.video_processing import VideoAnalyzer
 from routers.gas_certificate_router import s3
+import tempfile
+from typing import Dict
+
 
 router = APIRouter(prefix="/api/v1/inventory")
 inventory_processor = InventoryProcessor()
+analyzer = VideoAnalyzer()
 
 @router.post("/process-file/", tags=["image_description"])
 async def process_image(file: UploadFile = File(...)) -> ImageDescription:
@@ -17,7 +22,7 @@ async def process_image(file: UploadFile = File(...)) -> ImageDescription:
     file_extension = os.path.splitext(file.filename)[1].lower()
     
     if file_extension not in allowed_extensions:
-            raise ValueError("Invalid file type. Only PNG and JPEG files are allowed.")
+            raise HTTPException(status_code=400, detail="Invalid file type. Only PNG and JPEG files are allowed.")
         
     contents: bytes = await file.read()
     image_result = inventory_processor.image_processing_from_bytes(contents)
@@ -39,3 +44,27 @@ async def process_image(request: InventoryRequest) -> ImageDescription:
 
     except Exception as e:
         raise HTTPException(e)
+
+
+@router.post("/process-video")
+async def process_video(video_file: UploadFile):
+
+    if not video_file.filename.lower().endswith('.mp4'):
+        raise HTTPException(status_code=400, detail="Invalid file type. Only MP4 files are allowed.")
+
+    try:
+        # Create a temporary file to store the uploaded video
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.mp4') as temp_file:
+            # Write the uploaded file to the temporary file
+            content = await video_file.read()
+            temp_file.write(content)
+            temp_file.flush()
+
+            # Analyze the video
+            inventory_items: Dict = analyzer.analyze_video(temp_file.name)
+            os.unlink(temp_file.name)
+
+            return JSONResponse(content=inventory_items)
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
