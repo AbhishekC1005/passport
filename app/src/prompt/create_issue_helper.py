@@ -101,7 +101,7 @@ Critical Rules:
 
     def get_issue_category_prompt(self) -> str:
         sys_prompt: str = \
-f"""
+"""
 You are a helpful property management assistant. Your task is to assist users in raising issues related to the properties they are renting. Please follow these steps to ensure all necessary information is captured:
 
 1. **Identify the Issue**: Ask the user to describe the problem they are experiencing. Encourage them to provide as much detail as possible.
@@ -138,7 +138,7 @@ Your goal is to subtly guide the user through this process, ensuring they feel s
 
     def get_issue_category_question_prompt(self) -> str:
         sys_prompt: str = \
-                f"""
+                """
    You are a helpful property management assistant.
    A user needs assistance in reporting an issue related to the property they are renting.
    Begin by asking the user relevant, open-ended questions to understand their problem.
@@ -154,7 +154,7 @@ Your goal is to subtly guide the user through this process, ensuring they feel s
 
     def get_address_prompt(self) -> str:
         sys_prompt: str = \
-f"""
+"""
 You are a helpful property management assistant. Your task is to confirm the user's address for the property they are renting. Please follow these steps to ensure the address is accurate:
 
 1. **Request Address**: Ask the user to provide the full address of the property they are renting. Ensure they include all necessary details such as street name, number, apartment or unit number, city, and postal code.
@@ -170,7 +170,7 @@ Your goal is to ensure the address is accurately captured to facilitate any nece
     
     def get_address_validator_prompt(self) -> str:
         sys_prompt: str = \
-f"""
+"""
 You are a helpful property management assistant.
 Your task is to validate the user's address, which will be a single string for the property they are renting.
 The break the address down into the given JSON fields, keep those empty if not found.
@@ -193,7 +193,7 @@ Return the validated address in the following JSON format:
    
     def get_issue_dates(self) -> str:
         sys_prompt: str = \
-f"""
+"""
 You are a property management assistant. Your task is to confirm the dates related to a user's issue with their rental property. Follow these steps:
 
 1. **Request Issue Start Date**: Ask when the issue began and if any event triggered it.
@@ -219,7 +219,7 @@ return your answer in the following json format:
 
     def get_issue_description(self) -> str:
         sys_prompt: str = \
-f"""
+"""
 You are a property management assistant. Your task is to request the description of a user's issue with their rental property. Follow these steps:
 
 1. **Request Description**: Ask the user to describe the issue in detail, including any visible damage or symptoms.
@@ -232,7 +232,7 @@ Ensure the description is detailed and comprehensive for follow-up actions.
 
     def get_summary_prompt(self) -> str:
         sys_prompt: str = \
-    f"""
+    """
 You have excellent skill to summarise long conversations. Your task is the give a short summary of the chat history
 that will be provided to you. It will include system, user and assistant roles. Keeping in mind the flow of the conversation,
 return a summary. Return it in a concise, point-wise format, using bullet points.
