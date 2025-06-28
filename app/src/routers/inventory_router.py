@@ -9,6 +9,7 @@ from model.inventory_request import InventoryRequest
 from processing.video_processing import VideoAnalyzer
 from routers.gas_certificate_router import s3
 import tempfile
+import aiofiles
 from typing import Dict
 
 
@@ -54,17 +55,33 @@ async def process_video(video_file: UploadFile):
 
     try:
         # Create a temporary file to store the uploaded video
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.mp4') as temp_file:
-            # Write the uploaded file to the temporary file
-            content = await video_file.read()
-            temp_file.write(content)
-            temp_file.flush()
+        temp_file_fd, temp_file_path = tempfile.mkstemp(suffix='.mp4')
 
-            # Analyze the video
+        try:
+            # Close the file descriptor since we'll use aiofiles
+            os.close(temp_file_fd)
+
+            # Read content from uploaded file
+            content = await video_file.read()
+
+            # Write to temporary file asynchronously
+            async with aiofiles.open(temp_file_path, 'wb') as temp_file:
+                await temp_file.write(content)
+                await temp_file.flush()
+
             inventory_items: Dict = analyzer.analyze_video(temp_file.name)
-            os.unlink(temp_file.name)
+
+            os.unlink(temp_file_path)
 
             return JSONResponse(content=inventory_items)
 
+        except Exception as e:
+            # Clean up the temporary file if an error occurs
+            if os.path.exists(temp_file_path):
+                os.unlink(temp_file_path)
+            raise
+
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        # Handle any errors
+        print(f"Error processing video file: {e}")
+        raise
