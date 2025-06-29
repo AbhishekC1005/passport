@@ -18,3 +18,4 @@ uvicorn
 boto3
 uuid7
 pypdf
+aiofiles

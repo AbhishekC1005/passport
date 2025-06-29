@@ -11,7 +11,7 @@ chat_processor = ChatProcessor()
 def chat(chat_request: ChatRequest):
     try:
         response = chat_processor.chat(chat_request)
-        return {"response": response}
+        return response
     except Exception as e:
         logger.error(f"Error processing chat request: {e}")
         raise HTTPException(status_code=500, detail="Error generating response")
