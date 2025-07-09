@@ -19,3 +19,4 @@ boto3
 uuid7
 pypdf
 aiofiles
+google-cloud-videointelligence
