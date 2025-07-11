@@ -2,14 +2,19 @@ from fastapi import HTTPException
 from google.cloud import videointelligence_v1p3beta1 as videointelligence
 from google.api_core.exceptions import GoogleAPIError
 from typing import Any
+from config import vaulted_config
+import json
 
 CONFIDENCE_THRESHOLD = 0.5
 
 GCP_LOCATION = "asia-east1"
 
+
 class VideoAnalyzer:
     def __init__(self):
-        self.video_client = videointelligence.VideoIntelligenceServiceClient()
+        key = vaulted_config["TP-SM-PS-GCP-SERVICE-ACCOUNT-KEY"]
+        json_key = json.loads(key)
+        self.video_client = videointelligence.VideoIntelligenceServiceClient.from_service_account_info(json_key)
 
     def analyze_video(self, video_path: str) -> dict[Any, Any]:
         """Process the video file using Video Intelligence API."""
