@@ -160,8 +160,11 @@ def get_secrets_for_python_ai():
                 Name=param_name, WithDecryption=True
             )['Parameter']['Value']
 
-            # Append the parameter in the format key = "value" to the output file
-            f.write(f"{param_name.upper()} = \"{param_value}\"\n")
+            if param_name == "tp-sm-ps-gcp-service-account-key":
+                f.write(f"TP-SM-PS-GCP-SERVICE-ACCOUNT-KEY = '''{param_value}'''\n")
+            else:
+                # Append the parameter in the format key = "value" to the output file
+                f.write(f"{param_name.upper()} = \"{param_value}\"\n")
 
     print(f"Parameters have been saved to {output_file}")
 
